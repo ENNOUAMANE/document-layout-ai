@@ -19,33 +19,34 @@ Folder structure produced:
 
  
 # ----------------------------------------------------------------------------
-# 1. CONFIG — everything you'd want to tweak lives here
+# 1. CONFIG
 # ----------------------------------------------------------------------------
- 
+
 DATASET_NAME = "ds4sd/DocLayNet-v1.1"
- 
+
 # Original DocLayNet category_ids you want to keep
 TARGET_IDS = [7, 9, 10]  # Picture, Table, Text
- 
+
 # Remap kept ids to contiguous YOLO class ids (0, 1, 2, ...)
 ID_REMAP = {orig_id: new_id for new_id, orig_id in enumerate(sorted(TARGET_IDS))}
 CLASS_NAMES = {0: "Picture", 1: "Table", 2: "Text"}  # keep in sync with ID_REMAP order
- 
+
 # How many pages to keep per split after filtering
 SUBSET_SIZES = {
-    "train": 3000,
-    "val": 500,
-    "test": 500,
+    "train": 3,
+    "val": 2,
+    "test": 2,
 }
- 
+
 # Maps our split names -> actual HF split names
 HF_SPLIT_NAMES = {
     "train": "train",
     "val": "val",
     "test": "test",
 }
- 
+
 SHUFFLE_SEED = 42
-SHUFFLE_BUFFER_SIZE = 10_000
- 
-OUTPUT_ROOT = "datasets"
+# SHUFFLE_BUFFER_SIZE removed — no longer streaming, so no buffer to fill
+
+OUTPUT_ROOT = "datasets/doclaynet"
+HF_CACHE_DIR = "hf_cache"  # parquet shards land here temporarily, deleted after use

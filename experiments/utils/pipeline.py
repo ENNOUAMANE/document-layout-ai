@@ -1,16 +1,29 @@
 import os
-from config.config import HF_SPLIT_NAMES, SUBSET_SIZES, OUTPUT_ROOT, CLASS_NAMES
-from utils.filtering import build_filtered_stream, collect_subset
-from utils.yolo_export import save_subset_to_yolo, write_yolo_yaml
+
+from experiments.config.config import (
+    HF_SPLIT_NAMES,
+    SUBSET_SIZES,
+    OUTPUT_ROOT,
+    CLASS_NAMES,
+)
+
+from experiments.utils.filtering import (
+    compute_target_proportions,
+    collect_subset_stratified,
+)
+from experiments.utils.yolo_export import save_subset_to_yolo, write_yolo_yaml
 
 
 def run_pipeline():
-    for split in ("train", "val", "test"):
-        print(f"\n[{split}] streaming + filtering...")
-        stream = build_filtered_stream(HF_SPLIT_NAMES[split])
+    print("computing target doc_category proportions from test...")
+    target_proportions = compute_target_proportions(hf_split_name="test", max_shards=5)
+    print(f"  target proportions: {target_proportions}")
 
-        print(f"[{split}] collecting subset...")
-        subset = collect_subset(stream, SUBSET_SIZES[split])
+    for split in ("train", "val", "test"):
+        print(f"\n[{split}] collecting subset...")
+        subset = collect_subset_stratified(
+            HF_SPLIT_NAMES[split], SUBSET_SIZES[split], target_proportions
+        )
 
         print(f"[{split}] saving to YOLO format...")
         images_dir = os.path.join(OUTPUT_ROOT, "images", split)

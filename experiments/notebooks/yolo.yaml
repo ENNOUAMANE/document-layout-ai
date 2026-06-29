@@ -1,0 +1,9 @@
+train: datasets/doclaynet/images/train
+val: datasets/doclaynet/images/val
+test: datasets/doclaynet/images/test
+
+nc: 3
+names:
+  0: Picture
+  1: Table
+  2: Text
