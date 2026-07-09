@@ -32,7 +32,6 @@ def run_pipeline():
 
     print("\nwriting yolo.yaml...")
     write_yolo_yaml(OUTPUT_ROOT, CLASS_NAMES)
-
     print("\nPipeline complete.")
 
 
