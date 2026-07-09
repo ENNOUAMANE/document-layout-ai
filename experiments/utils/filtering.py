@@ -1,18 +1,31 @@
+import io
 import os
 import random
 from collections import Counter
 
 import pyarrow.parquet as pq
-from datasets import load_dataset
-from huggingface_hub import hf_hub_download, list_repo_files
+from huggingface_hub import list_repo_files, HfFileSystem
+from PIL import Image
 
 from experiments.config.config import (
     DATASET_NAME,
     TARGET_IDS,
     ID_REMAP,
     SHUFFLE_SEED,
-    HF_CACHE_DIR,
 )
+
+_fs = HfFileSystem()
+LIGHT_COLUMNS = ["category_id", "bboxes", "segmentation", "area", "metadata"]
+
+
+def _remote_path(shard_path: str) -> str:
+    return f"datasets/{DATASET_NAME}/{shard_path}"
+
+
+def scan_shard_lightweight(shard_path: str):
+    """Column-pruned remote read — image bytes never cross the wire."""
+    with _fs.open(_remote_path(shard_path), "rb") as f:
+        return pq.read_table(f, columns=LIGHT_COLUMNS)
 
 
 def filter_page(example: dict) -> dict:
@@ -42,28 +55,20 @@ def get_shard_files(hf_split_name: str) -> list:
 
 def get_doc_category_stats(hf_split_name: str, max_shards: int = None) -> Counter:
     """Count doc_category occurrences across shards of a split.
-    Reads only the 'metadata' column (skips image bytes for speed),
-    downloads each shard, counts, then deletes it before moving on."""
+    Reads only the 'metadata' column via a remote projected read —
+    no full-shard download, no image bytes fetched."""
     shard_files = get_shard_files(hf_split_name)
     if max_shards:
         shard_files = shard_files[:max_shards]
 
     counts = Counter()
     for shard_path in shard_files:
-        local_path = hf_hub_download(
-            repo_id=DATASET_NAME,
-            repo_type="dataset",
-            filename=shard_path,
-            local_dir=HF_CACHE_DIR,
-        )
-
-        table = pq.read_table(local_path, columns=["metadata"])
+        with _fs.open(_remote_path(shard_path), "rb") as f:
+            table = pq.read_table(f, columns=["metadata"])
         metadata_col = table.column("metadata").to_pylist()
 
         for meta in metadata_col:
             counts[meta["doc_category"]] += 1
-
-        os.remove(local_path)
 
     return counts
 
@@ -77,42 +82,67 @@ def compute_target_proportions(hf_split_name: str = "train", max_shards: int = 5
 
 
 def collect_subset_stratified(hf_split_name: str, n: int, target_proportions: dict) -> list:
-    """Download shards one at a time (resumable), filter locally, delete shard, repeat —
-    filling a per-category quota (n * target_proportions[cat]) instead of grabbing rows
-    indiscriminately. Calling this with the same target_proportions for val and test
-    guarantees both end up with matching category distributions."""
+    """Two-phase collection filling a per-category quota (n * target_proportions[cat]):
+    Phase 1 scans shards remotely, light-columns-only, and records (shard_path, row_idx)
+    pointers for rows that pass the box filter and still have quota room — stops the
+    instant every quota is full, even mid-shard. Phase 2 fetches the image column only
+    for the rows actually kept, grouped by shard so each shard is opened once.
+    Calling this with the same target_proportions for val and test guarantees both
+    end up with matching category distributions."""
     shard_files = get_shard_files(hf_split_name)
     random.seed(SHUFFLE_SEED)
     random.shuffle(shard_files)  # randomize shard order to avoid doc-clustering bias
 
     quotas = {cat: round(n * p) for cat, p in target_proportions.items()}
-    buckets = {cat: [] for cat in target_proportions}
+    selected = {cat: [] for cat in target_proportions}  # cat -> [(shard_path, row_idx), ...]
 
+    # --- Phase 1: scan light columns, record pointers only ---
     for shard_path in shard_files:
-        if all(len(buckets[c]) >= quotas[c] for c in quotas):
+        if all(len(selected[c]) >= quotas[c] for c in quotas):
             break
 
-        local_path = hf_hub_download(
-            repo_id=DATASET_NAME,
-            repo_type="dataset",
-            filename=shard_path,
-            local_dir=HF_CACHE_DIR,
-        )  # resumable download — a dropped connection resumes from byte offset, not from 0
+        table = scan_shard_lightweight(shard_path)
 
-        shard_ds = load_dataset("parquet", data_files=local_path, split="train")
-        shard_ds = shard_ds.map(filter_page).filter(has_boxes)
+        for row_idx in range(table.num_rows):
+            if all(len(selected[c]) >= quotas[c] for c in quotas):
+                break  # early exit mid-shard once every quota is satisfied
 
-        for row in shard_ds:
-            cat = row["metadata"]["doc_category"]
-            if cat in buckets and len(buckets[cat]) < quotas[cat]:
-                buckets[cat].append(row)
+            cat_ids = table["category_id"][row_idx].as_py()
+            keep_idx = [i for i, c in enumerate(cat_ids) if c in TARGET_IDS]
+            if not keep_idx:
+                continue  # equivalent to has_boxes, checked before any image fetch
 
-        os.remove(local_path)  # free disk before next shard
-        progress = {c: f"{len(buckets[c])}/{quotas[c]}" for c in quotas}
-        print(f"  shard {os.path.basename(shard_path)}: {progress}")
+            cat = table["metadata"][row_idx].as_py()["doc_category"]
+            if cat in selected and len(selected[cat]) < quotas[cat]:
+                selected[cat].append((shard_path, row_idx))
 
-    subset = [row for rows in buckets.values() for row in rows]
+        progress = {c: f"{len(selected[c])}/{quotas[c]}" for c in quotas}
+        print(f"  scanned {os.path.basename(shard_path)}: {progress}")
+
+    # --- Phase 2: fetch images only for kept rows, grouped by shard ---
+    by_shard = {}
+    for cat, pairs in selected.items():
+        for shard_path, row_idx in pairs:
+            by_shard.setdefault(shard_path, []).append(row_idx)
+
+    subset = []
+    for shard_path, row_indices in by_shard.items():
+        with _fs.open(_remote_path(shard_path), "rb") as f:
+            full_table = pq.read_table(f, columns=LIGHT_COLUMNS + ["image"]).take(row_indices)
+
+        for row in full_table.to_pylist():
+            keep_idx = [i for i, c in enumerate(row["category_id"]) if c in TARGET_IDS]
+            row["bboxes"] = [row["bboxes"][i] for i in keep_idx]
+            row["segmentation"] = [row["segmentation"][i] for i in keep_idx]
+            row["area"] = [row["area"][i] for i in keep_idx]
+            row["category_id"] = [ID_REMAP[row["category_id"][i]] for i in keep_idx]
+            # raw parquet gives back {'bytes': b'...', 'path': None} instead of
+            # a decoded image — decode it here so save_subset_to_yolo gets a
+            # real PIL Image, same as datasets' auto-decoding used to provide.
+            row["image"] = Image.open(io.BytesIO(row["image"]["bytes"]))
+            subset.append(row)
+
     random.shuffle(subset)
     print(f"  collected {len(subset)} / {n} requested pages, by category: "
-          f"{ {c: len(buckets[c]) for c in buckets} }")
+          f"{ {c: len(selected[c]) for c in selected} }")
     return subset
