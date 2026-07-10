@@ -18,21 +18,25 @@ def run_pipeline():
     print("computing target doc_category proportions from test...")
     target_proportions = compute_target_proportions(hf_split_name="test", max_shards=5)
     print(f"  target proportions: {target_proportions}")
+    results = {}
 
     for split in ("train", "val", "test"):
         print(f"\n[{split}] collecting subset...")
-        subset = collect_subset_stratified(
+        #subset
+        selected_pointers, class_instance_counts = collect_subset_stratified(
             HF_SPLIT_NAMES[split], SUBSET_SIZES[split], target_proportions
         )
-
+        results[split]= class_instance_counts
+        """
         print(f"[{split}] saving to YOLO format...")
         images_dir = os.path.join(OUTPUT_ROOT, "images", split)
         labels_dir = os.path.join(OUTPUT_ROOT, "labels", split)
         save_subset_to_yolo(subset, images_dir, labels_dir)
-
-    print("\nwriting yolo.yaml...")
-    write_yolo_yaml(OUTPUT_ROOT, CLASS_NAMES)
+        """
+    #print("\nwriting yolo.yaml...")
+    #write_yolo_yaml(OUTPUT_ROOT, CLASS_NAMES)
     print("\nPipeline complete.")
+    return results
 
 
 if __name__ == "__main__":

@@ -33,9 +33,9 @@ CLASS_NAMES = {0: "Picture", 1: "Table", 2: "Text"}  # keep in sync with ID_REMA
 
 # How many pages to keep per split after filtering
 SUBSET_SIZES = {
-    "train": 100,
-    "val": 50,
-    "test": 50,
+    "train": 1000,
+    "val": 250,
+    "test": 250,
 }
 
 # Maps our split names -> actual HF split names

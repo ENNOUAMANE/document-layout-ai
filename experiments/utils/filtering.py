@@ -95,6 +95,7 @@ def collect_subset_stratified(hf_split_name: str, n: int, target_proportions: di
 
     quotas = {cat: round(n * p) for cat, p in target_proportions.items()}
     selected = {cat: [] for cat in target_proportions}  # cat -> [(shard_path, row_idx), ...]
+    class_instance_counts = {0: 0, 1: 0, 2: 0}  # Picture, Table, Text
 
     # --- Phase 1: scan light columns, record pointers only ---
     for shard_path in shard_files:
@@ -115,11 +116,14 @@ def collect_subset_stratified(hf_split_name: str, n: int, target_proportions: di
             cat = table["metadata"][row_idx].as_py()["doc_category"]
             if cat in selected and len(selected[cat]) < quotas[cat]:
                 selected[cat].append((shard_path, row_idx))
+                for i in keep_idx:
+                    class_instance_counts[ID_REMAP[cat_ids[i]]] += 1
 
         progress = {c: f"{len(selected[c])}/{quotas[c]}" for c in quotas}
         print(f"  scanned {os.path.basename(shard_path)}: {progress}")
 
     # --- Phase 2: fetch images only for kept rows, grouped by shard ---
+    """
     by_shard = {}
     for cat, pairs in selected.items():
         for shard_path, row_idx in pairs:
@@ -141,8 +145,15 @@ def collect_subset_stratified(hf_split_name: str, n: int, target_proportions: di
             # real PIL Image, same as datasets' auto-decoding used to provide.
             row["image"] = Image.open(io.BytesIO(row["image"]["bytes"]))
             subset.append(row)
-
+    
     random.shuffle(subset)
     print(f"  collected {len(subset)} / {n} requested pages, by category: "
           f"{ {c: len(selected[c]) for c in selected} }")
     return subset
+    """
+    # random.shuffle(subset)
+    print(f"  collected pages by category: "
+          f"{ {c: f'{len(selected[c])}/{quotas[c]}' for c in selected} }")
+    print(f"  class instance counts (Picture/Table/Text): {class_instance_counts}")
+
+    return selected, class_instance_counts  # dict of pointers, not actual data — fine for counting
