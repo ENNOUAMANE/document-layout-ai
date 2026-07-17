@@ -64,7 +64,8 @@ def run_download_pipeline():
     write_yolo_yaml(OUTPUT_ROOT, CLASS_NAMES)
 
     print("\nzipping dataset...")
-    zip_path = shutil.make_archive("doclaynet_subset", "zip", OUTPUT_ROOT)
+    zip_path = shutil.make_archive(r"C:\Users\lenovo\OneDrive\Desktop\projects\document-layout-ai\datasets\doclaynet_subset",
+                                    "zip", OUTPUT_ROOT)
     print(f"  wrote {zip_path}")
 
     print("\nPipeline complete.")

@@ -1,0 +1,7 @@
+# Datasets
+datasets/
+*.zip
+
+# Generated datasets
+datasets/doclaynet/
+experiments/notebooks/datasets/
