@@ -33,9 +33,9 @@ CLASS_NAMES = {0: "Picture", 1: "Table", 2: "Text"}  # keep in sync with ID_REMA
 
 # How many pages to keep per split after filtering
 SUBSET_SIZES = {
-    "train": 5,
-    "val": 2,
-    "test": 2,
+    "train": 3000,
+    "val": 700,
+    "test": 700,
 }
 
 # Maps our split names -> actual HF split names
@@ -48,5 +48,5 @@ HF_SPLIT_NAMES = {
 SHUFFLE_SEED = 42
 # SHUFFLE_BUFFER_SIZE removed — no longer streaming, so no buffer to fill
 
-OUTPUT_ROOT = "datasets/doclaynet"
+OUTPUT_ROOT = r"C:\Users\lenovo\OneDrive\Desktop\projects\document-layout-ai\datasets\doclaynet"
 HF_CACHE_DIR = "hf_cache"  # parquet shards land here temporarily, deleted after use
