@@ -33,7 +33,13 @@ def save_subset_to_yolo(subset: list, images_dir: str, labels_dir: str):
     print(f"  saved {len(subset)} pages -> {images_dir} | {labels_dir}")
 
 
-def write_yolo_yaml(output_root: str, class_names: dict, yaml_path: str = "yolo.yaml"):
+def write_yolo_yaml(output_root: str, class_names: dict, yaml_path: str = None):
+    """Write yolo.yaml describing the dataset. By default, writes it inside
+    output_root (so it's included when output_root gets zipped/uploaded) —
+    pass yaml_path explicitly to override that location."""
+    if yaml_path is None:
+        yaml_path = os.path.join(output_root, "yolo.yaml")
+
     lines = [
         f"train: {output_root}/images/train",
         f"val: {output_root}/images/val",
