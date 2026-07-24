@@ -52,4 +52,4 @@ OUTPUT_ROOT = r"C:\Users\lenovo\OneDrive\Desktop\projects\document-layout-ai\dat
 HF_CACHE_DIR = "hf_cache"  # parquet shards land here temporarily, deleted after use
 
 
-LOG_PATH = "/content/evaluation_results/experiment_log.csv"
+LOG_PATH = "/content/document-layout-ai/evaluation_results/experiment_log.csv"
