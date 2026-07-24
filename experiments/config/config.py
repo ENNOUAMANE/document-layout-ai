@@ -50,3 +50,6 @@ SHUFFLE_SEED = 42
 
 OUTPUT_ROOT = r"C:\Users\lenovo\OneDrive\Desktop\projects\document-layout-ai\datasets\doclaynet"
 HF_CACHE_DIR = "hf_cache"  # parquet shards land here temporarily, deleted after use
+
+
+LOG_PATH = "/content/evaluation_results/experiment_log.csv"
