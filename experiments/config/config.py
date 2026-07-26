@@ -48,8 +48,8 @@ HF_SPLIT_NAMES = {
 SHUFFLE_SEED = 42
 # SHUFFLE_BUFFER_SIZE removed — no longer streaming, so no buffer to fill
 
-OUTPUT_ROOT = r"C:\Users\lenovo\OneDrive\Desktop\projects\document-layout-ai\datasets\doclaynet"
+OUTPUT_ROOT = r"/content/doclaynet_data"
 HF_CACHE_DIR = "hf_cache"  # parquet shards land here temporarily, deleted after use
 
 
-LOG_PATH = "/content/document-layout-ai/evaluation_results/experiment_log.csv"
+LOG_PATH = "/content/document-layout-ai/experiments/evaluation_results/experiment_log.csv"
