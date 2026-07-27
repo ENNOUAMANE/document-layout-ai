@@ -7,30 +7,37 @@ def log_experiment(run_name: str, model_variant: str, epochs: int, notes: str, m
     """Append one row to experiment_log.csv with this run's config and val metrics.
     Creates the file with a header on first use."""
     os.makedirs(os.path.dirname(log_path), exist_ok=True)
-    per_class = {}
-    for i, v in enumerate(metrics.box.ap50):
-        per_class[f"map50_{class_names[i]}"] = round(float(v), 4)
-    for i, v in enumerate(metrics.box.maps):
-        per_class[f"map50_95_{class_names[i]}"] = round(float(v), 4)
+
+    if len(metrics) != 2:
+        raise ValueError("metrics must contain [train_metrics, val_metrics]")
 
  
     common = {
-    "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-    "run_name": run_name,
-    "model": model_variant,
-    "epochs": epochs,
-    "notes": notes,
-}
+            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "run_name": run_name,
+            "model": model_variant,
+            "epochs": epochs,
+            "notes": notes,
+        }
     rows = []
 
-    for split, metrics in [("Train", metrics[0]), ("Val", metrics[1])]:
+    for split, metric_obj in [("Train", metrics[0]), ("Val", metrics[1])]:
+
+        per_class = {}
+
+        for i, v in enumerate(metric_obj.box.ap50):
+            per_class[f"map50_{class_names[i]}"] = round(float(v), 4)
+
+        for i, v in enumerate(metric_obj.box.maps):
+            per_class[f"map50_95_{class_names[i]}"] = round(float(v), 4)
+
         rows.append({
             **common,
             "split": split,
-            "map50": round(float(metrics.box.map50), 4),
-            "map50_95": round(float(metrics.box.map), 4),
-            "mean_precision": round(float(metrics.box.mp), 4),
-            "mean_recall": round(float(metrics.box.mr), 4),
+            "map50": round(float(metric_obj.box.map50), 4),
+            "map50_95": round(float(metric_obj.box.map), 4),
+            "mean_precision": round(float(metric_obj.box.mp), 4),
+            "mean_recall": round(float(metric_obj.box.mr), 4),
             **per_class,
         })
  
