@@ -1,2 +1,0 @@
-timestamp,run_name,model,epochs,notes,map50,map50_95,mean_precision,mean_recall,map50_Picture,map50_Table,map50_Text,map50_95_Picture,map50_95_Table,map50_95_Text
-2026-07-25 00:23:06,baseline,yolov8n,10,"minimal effort fine-tune, no tuning, floor to beat",0.7722,0.614,0.8061,0.6477,0.8143,0.7419,0.7603,0.6835,0.5896,0.5689
