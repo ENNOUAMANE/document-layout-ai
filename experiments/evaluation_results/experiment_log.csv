@@ -3,3 +3,5 @@ timestamp,run_name,model,epochs,notes,split,map50,map50_95,mean_precision,mean_r
 2026-07-26 23:48:19,baseline,yolov8n,10,"minimal effort fine-tune, no tuning, floor to beat",Val,0.7722,0.614,0.8061,0.6477,0.8143,0.7419,0.7603,0.6835,0.5896,0.5689
 2026-07-29 00:06:20,overfit-check,yolov8n,100,"150-image class-balanced subset, sanity check — can the model memorize it?",Train,0.98,0.8933,0.9489,0.9436,0.9832,0.9947,0.962,0.9104,0.9573,0.8121
 2026-07-29 00:06:20,overfit-check,yolov8n,100,"150-image class-balanced subset, sanity check — can the model memorize it?",Val,0.6503,0.4899,0.7539,0.5717,0.6702,0.6214,0.6592,0.5124,0.4824,0.475
+2026-07-30 17:22:17,full-training-v1,yolov8n,50,"full dataset, document-appropriate augmentation (no flip/rotation), early stopping enabled",Train,0.9634,0.8683,0.9329,0.9117,0.9588,0.9774,0.9542,0.8512,0.9144,0.8391
+2026-07-30 17:22:17,full-training-v1,yolov8n,50,"full dataset, document-appropriate augmentation (no flip/rotation), early stopping enabled",Val,0.813,0.6822,0.8021,0.7189,0.8193,0.7805,0.8392,0.7105,0.6587,0.6773
