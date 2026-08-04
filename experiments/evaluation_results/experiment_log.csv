@@ -1,7 +1,9 @@
 timestamp,run_name,model,epochs,notes,split,map50,map50_95,mean_precision,mean_recall,map50_Picture,map50_Table,map50_Text,map50_95_Picture,map50_95_Table,map50_95_Text
-2026-07-26 23:48:19,baseline,yolov8n,10,"minimal effort fine-tune, no tuning, floor to beat",Train,0.8907,0.7599,0.8585,0.8077,0.8806,0.9282,0.8634,0.7359,0.8316,0.7123
-2026-07-26 23:48:19,baseline,yolov8n,10,"minimal effort fine-tune, no tuning, floor to beat",Val,0.7722,0.614,0.8061,0.6477,0.8143,0.7419,0.7603,0.6835,0.5896,0.5689
-2026-07-29 00:06:20,overfit-check,yolov8n,100,"150-image class-balanced subset, sanity check — can the model memorize it?",Train,0.98,0.8933,0.9489,0.9436,0.9832,0.9947,0.962,0.9104,0.9573,0.8121
-2026-07-29 00:06:20,overfit-check,yolov8n,100,"150-image class-balanced subset, sanity check — can the model memorize it?",Val,0.6503,0.4899,0.7539,0.5717,0.6702,0.6214,0.6592,0.5124,0.4824,0.475
-2026-07-30 17:22:17,full-training-v1,yolov8n,50,"full dataset, document-appropriate augmentation (no flip/rotation), early stopping enabled",Train,0.9634,0.8683,0.9329,0.9117,0.9588,0.9774,0.9542,0.8512,0.9144,0.8391
-2026-07-30 17:22:17,full-training-v1,yolov8n,50,"full dataset, document-appropriate augmentation (no flip/rotation), early stopping enabled",Val,0.813,0.6822,0.8021,0.7189,0.8193,0.7805,0.8392,0.7105,0.6587,0.6773
+2026-08-02 01:15:22,baseline,yolov8n,10,"minimal effort fine-tune, no tuning, floor to beat",Train,0.8926,0.7616,0.8572,0.8123,0.8871,0.9244,0.8663,0.7407,0.8309,0.713
+2026-08-02 01:15:22,baseline,yolov8n,10,"minimal effort fine-tune, no tuning, floor to beat",Val,0.7734,0.6103,0.7909,0.6617,0.8215,0.735,0.7636,0.6904,0.5713,0.5693
+2026-08-02 02:15:53,overfit-check,yolov8n,150,"150-image class-balanced subset, sanity check — can the model memorize it?",Train,0.9903,0.9206,0.9593,0.9797,0.9926,0.995,0.9835,0.9351,0.967,0.8596
+2026-08-02 02:15:53,overfit-check,yolov8n,150,"150-image class-balanced subset, sanity check — can the model memorize it?",Val,0.6797,0.512,0.7439,0.6362,0.7,0.6702,0.669,0.5422,0.5031,0.4907
+2026-08-03 18:17:23,full-training-v1,yolov8n,70,"full dataset, document-appropriate augmentation (no flip/rotation), early stopping enabled",Train,0.9784,0.9008,0.954,0.9399,0.9762,0.9899,0.969,0.889,0.943,0.8703
+2026-08-03 18:17:23,full-training-v1,yolov8n,70,"full dataset, document-appropriate augmentation (no flip/rotation), early stopping enabled",Val,0.8149,0.6814,0.8209,0.7329,0.8075,0.7839,0.8532,0.7029,0.6618,0.6796
+2026-08-04 17:45:35,full-training-v2,yolov8n,70,"full dataset, increased weight decay (0.001) for stronger regularization, document-appropriate augmentation (no flip/rotation), early stopping enabled",Train,0.9559,0.8553,0.9237,0.9026,0.9431,0.975,0.9496,0.8217,0.9102,0.8342
+2026-08-04 17:45:35,full-training-v2,yolov8n,70,"full dataset, increased weight decay (0.001) for stronger regularization, document-appropriate augmentation (no flip/rotation), early stopping enabled",Val,0.8133,0.6813,0.8315,0.7201,0.8137,0.7747,0.8515,0.693,0.6596,0.6915
