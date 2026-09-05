@@ -90,8 +90,8 @@ def main():
     parser.add_argument(
         "--db-path",
         type=str,
-        default="/content/mlflow.db",
-        help="Path to MLflow database (default: /content/mlflow.db)"
+        default="/root/mlflow_data/mlflow.db",
+        help="Path to MLflow database (default: /root/mlflow_data/mlflow.db)"
     )
     parser.add_argument(
         "--port",
