@@ -161,7 +161,9 @@ def main():
     project_root = Path(__file__).resolve().parent.parent
 
     # Database is stored directly in the project root
-    default_db_path = project_root / "mlflow.db"
+    default_db_path = project_root / "mlflow_experiments.db"
+
+    #default_db_path = Path("/content/document-layout-ai/test_mlflow.db")
 
     parser.add_argument(
         "--db-path",
