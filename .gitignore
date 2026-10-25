@@ -1,7 +1,4 @@
 # Datasets
-datasets/
+datasets/doclaynet
+datasets/overfit_data
 *.zip
-
-# Generated datasets
-datasets/doclaynet/
-experiments/notebooks/datasets/
