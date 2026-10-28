@@ -1,9 +1,0 @@
-train: C:\Users\lenovo\OneDrive\Desktop\projects\document-layout-ai\datasets\doclaynet/images/train
-val: C:\Users\lenovo\OneDrive\Desktop\projects\document-layout-ai\datasets\doclaynet/images/val
-test: C:\Users\lenovo\OneDrive\Desktop\projects\document-layout-ai\datasets\doclaynet/images/test
-
-nc: 3
-names:
-  0: Picture
-  1: Table
-  2: Text

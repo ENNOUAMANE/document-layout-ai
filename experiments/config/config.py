@@ -48,7 +48,7 @@ HF_SPLIT_NAMES = {
 SHUFFLE_SEED = 42
 # SHUFFLE_BUFFER_SIZE removed — no longer streaming, so no buffer to fill
 
-OUTPUT_ROOT = r"/content/document-layout-ai/data/doclaynet_data"
+OUTPUT_ROOT = r"/content/document-layout-ai/datasets"
 HF_CACHE_DIR = "hf_cache"  # parquet shards land here temporarily, deleted after use
 
 
