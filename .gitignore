@@ -1,6 +1,9 @@
 # Datasets
 datasets/
 *.zip
+.dvc/cache/
+.dvc/config.local
+.dvc/tmp
 
 # Generated datasets
 datasets/doclaynet/
