@@ -2,3 +2,7 @@
 datasets/doclaynet
 datasets/overfit_data
 *.zip
+# DVC (local only)
+.dvc/cache
+.dvc/config.local
+.dvc/tmp
