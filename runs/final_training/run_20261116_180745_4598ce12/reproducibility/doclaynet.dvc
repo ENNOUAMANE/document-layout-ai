@@ -1,0 +1,6 @@
+outs:
+- md5: 8bf36ec464e15b73ee866c1f74524bd7.dir
+  size: 1099223524
+  nfiles: 8801
+  hash: md5
+  path: doclaynet
