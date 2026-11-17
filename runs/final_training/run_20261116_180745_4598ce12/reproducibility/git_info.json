@@ -1,0 +1,6 @@
+{
+    "git_commit": "e0469c4b01264d2ce3aa396db790ff57255164c6",
+    "git_branch": "main",
+    "git_dirty": true,
+    "git_status": "M experiments/config/__pycache__/__init__.cpython-313.pyc\n M experiments/config/__pycache__/config.cpython-313.pyc\n M experiments/utils/__pycache__/__init__.cpython-313.pyc\n M mlflow_experiments.db\n M training/train.py\n?? datasets/images/\n?? datasets/labels/\n?? experiments/utils/__pycache__/log_experiment.cpython-313.pyc\n?? experiments/utils/__pycache__/visualization.cpython-313.pyc\n?? experiments/utils/__pycache__/yolo_export.cpython-313.pyc\n?? mlflow.db\n?? yolov8n.pt"
+}

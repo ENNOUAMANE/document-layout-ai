@@ -1,0 +1,13 @@
+{
+    "python_version": "3.13.16",
+    "python_executable": "/usr/bin/python3",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "system": "Linux",
+    "machine": "x86_64",
+    "torch_version": "2.14.1+cu130",
+    "ultralytics_version": "8.4.215",
+    "mlflow_version": "3.18.0",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "gpu_name": "Tesla T4"
+}

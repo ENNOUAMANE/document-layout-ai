@@ -24,7 +24,7 @@ PROJECT_DIR = Path(
     os.environ.get("PROJECT_DIR", Path(__file__).resolve().parents[1])
 ).resolve()
 
-MODEL_VERSION = "v_test"  # Increment deliberately: v1 -> v2 -> v3
+MODEL_VERSION = "v_1"  # Increment deliberately: v1 -> v2 -> v3
 MODEL_ARCHITECTURE = "YOLOv8n"
 MODEL_WEIGHTS = "yolov8n.pt"
 SEED = 42
@@ -34,15 +34,15 @@ DVC_FILE = PROJECT_DIR / "datasets" / "doclaynet.dvc"
 ROOT_REQUIREMENTS = PROJECT_DIR / "requirements.txt"
 MLFLOW_DB = PROJECT_DIR / "mlflow_experiments.db"
 
-EXPERIMENT_NAME = "test_deploy"
+EXPERIMENT_NAME = "first_model_to_deploy"
 RUNS_ROOT = PROJECT_DIR / "runs" / "final_training"
 
 PRETRAINED_DIR = PROJECT_DIR / "models" / "pretrained"
 DEPLOY_DIR = PROJECT_DIR / "models" / f"model_{MODEL_VERSION}"
 
 TRAIN_ARGS = {
-    "epochs": 1,
-    "patience": 1,
+    "epochs": 30,
+    "patience": 10,
     "imgsz": 640,
     "batch": 16,
     "freeze": 3,
