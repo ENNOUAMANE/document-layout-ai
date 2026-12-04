@@ -5,4 +5,5 @@ datasets/overfit_data
 # DVC (local only)
 .dvc/cache
 .dvc/config.local
-.dvc/tmp
+.dvc/tmplogs/
+logs/
